@@ -52,9 +52,10 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
             .where((book) => book.ownerId == currentProfile.id)
             .toList();
         final loans = repositories.lending.loans;
-        final genres = <String>{'All', ...allBooks.map((book) => book.genre)}
-            .toList()
-          ..sort();
+        final genres = <String>{
+          'All',
+          ...allBooks.map((book) => book.genre),
+        }.toList()..sort();
         final visibleBooks = allBooks.where((book) {
           final isLent = loans.any(
             (loan) =>
@@ -69,11 +70,42 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
           final matchesGenre =
               _selectedGenre == 'All' || book.genre == _selectedGenre;
           final normalized = _query.trim().toLowerCase();
-          final matchesQuery = normalized.isEmpty ||
+          final matchesQuery =
+              normalized.isEmpty ||
               '${book.title} ${book.author}'.toLowerCase().contains(normalized);
           return matchesFilter && matchesGenre && matchesQuery;
-        }).toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+        if (repositories.books.isLoading) {
+          return const Column(
+            children: [
+              AppHeader(sectionLabel: 'My Library', showBrand: false),
+              Expanded(child: Center(child: CircularProgressIndicator())),
+            ],
+          );
+        }
+        if (repositories.books.loadError != null) {
+          return Column(
+            children: [
+              const AppHeader(sectionLabel: 'My Library', showBrand: false),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Could not load your library.'),
+                      const SizedBox(height: AppSpacing.spaceSm),
+                      AppPrimaryButton(
+                        label: 'Retry',
+                        onPressed: () => repositories.books.reload(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
 
         return Column(
           children: [
@@ -152,7 +184,8 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                           if (filter != 'All')
                             const SizedBox(width: AppSpacing.spaceSm),
                           AppFilterChip(
-                            label: '$filter (${_countFor(filter, allBooks, loans)})',
+                            label:
+                                '$filter (${_countFor(filter, allBooks, loans)})',
                             selected: _selectedFilter == filter,
                             paddedTapTarget: true,
                             onSelected: (_) =>
@@ -188,11 +221,12 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                         vertical: AppSpacing.spaceXl,
                       ),
                       child: Text(
-                        'No books match these filters.',
+                        allBooks.isEmpty
+                            ? 'No books yet. Add your first book.'
+                            : 'No books match these filters.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.onSurfaceVariant),
                       ),
                     )
                   else
@@ -249,7 +283,9 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
         title: Text('Private notes · ${book.title}'),
         content: SingleChildScrollView(
           child: Text(
-            notes.isEmpty ? 'No private notes.' : notes.map((e) => e.content).join('\n\n'),
+            notes.isEmpty
+                ? 'No private notes.'
+                : notes.map((e) => e.content).join('\n\n'),
           ),
         ),
         actions: [
@@ -281,7 +317,31 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
       ),
     );
     if (shouldDelete == true && mounted) {
-      await RepositoryScope.of(context).deleteBook(book.id);
+      final repositories = RepositoryScope.of(context);
+      try {
+        await repositories.deleteBook(book.id);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("This book is on loan and can't be deleted yet."),
+            ),
+          );
+        }
+        return;
+      }
+      if (book.coverUrl.isNotEmpty &&
+          !book.coverUrl.startsWith('http') &&
+          repositories.imageStorage != null) {
+        try {
+          await repositories.imageStorage!.delete(
+            bucket: 'book-covers',
+            path: book.coverUrl,
+          );
+        } catch (_) {
+          // The book is already deleted; storage cleanup can be retried later.
+        }
+      }
     }
   }
 }

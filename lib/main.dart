@@ -27,7 +27,9 @@ Future<void> main() async {
   );
   runApp(
     HekayaApp(
-      repositories: HekayaRepositories.mock(),
+      repositories: HekayaRepositories.supabase(
+        client: Supabase.instance.client,
+      ),
       authRepository: SupabaseAuthRepository(Supabase.instance.client),
     ),
   );

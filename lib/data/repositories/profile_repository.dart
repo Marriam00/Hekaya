@@ -9,4 +9,8 @@ abstract class ProfileRepository extends ChangeNotifier {
 
   Profile? findProfile(String id);
   Future<void> saveProfile(Profile profile);
+  Future<void> updatePreferences({
+    BookVisibility? defaultBookVisibility,
+    bool? allowBorrowing,
+  });
 }

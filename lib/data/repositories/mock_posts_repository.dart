@@ -19,10 +19,9 @@ class MockPostsRepository extends PostsRepository {
 
   @override
   List<Comment> commentsFor(String postId) {
-    final matching = _comments
-        .where((comment) => comment.postId == postId)
-        .toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final matching =
+        _comments.where((comment) => comment.postId == postId).toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return List.unmodifiable(matching);
   }
 

@@ -109,9 +109,8 @@ class _RequestSummary extends StatelessWidget {
               children: [
                 TextSpan(
                   text: requester.displayName,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const TextSpan(text: ' requested '),
                 TextSpan(text: '“${book.title}”'),
@@ -179,9 +178,8 @@ class _LoanSummary extends StatelessWidget {
                     const SizedBox(height: AppSpacing.spaceXs),
                     Text(
                       'Due in ${daysUntil(loan.expectedReturnAt)} days',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondary,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.secondary),
                     ),
                   ],
                 ),
@@ -191,10 +189,7 @@ class _LoanSummary extends StatelessWidget {
           const SizedBox(height: AppSpacing.spaceSm),
           Align(
             alignment: Alignment.centerRight,
-            child: AppSecondaryButton(
-              label: 'Details',
-              onPressed: onViewLoans,
-            ),
+            child: AppSecondaryButton(label: 'Details', onPressed: onViewLoans),
           ),
         ],
       ),
@@ -228,9 +223,8 @@ class _EmptySummary extends StatelessWidget {
   Widget build(BuildContext context) => _SummaryContainer(
     child: Text(
       label,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: AppColors.onSurfaceVariant,
-      ),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: AppColors.onSurfaceVariant),
     ),
   );
 }

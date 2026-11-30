@@ -12,9 +12,14 @@ import '../shared/widgets/app_search_field.dart';
 import 'widgets/discover_book_card.dart';
 
 class DiscoverScreen extends StatefulWidget {
-  const DiscoverScreen({super.key, required this.onOpenProfile});
+  const DiscoverScreen({
+    super.key,
+    required this.onOpenProfile,
+    this.onOpenMember,
+  });
 
   final VoidCallback onOpenProfile;
+  final ValueChanged<String>? onOpenMember;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -60,8 +65,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   '${book.title} ${book.author} ${owner?.displayName ?? ''}'
                       .toLowerCase()
                       .contains(normalizedQuery));
-        }).toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
         return Column(
           children: [
@@ -87,9 +91,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   const SizedBox(height: AppSpacing.spaceXs),
                   Text(
                     'Books shared by your circle',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.gutter),
                   AppSearchField(
@@ -130,9 +133,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       child: Text(
                         'No shared books match your search.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.onSurfaceVariant),
                       ),
                     )
                   else
@@ -151,6 +153,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               request.status == BorrowRequestStatus.pending,
                         ),
                         onRequest: () => _requestBook(book),
+                        onOpenOwner:
+                            repositories.profiles.findProfile(book.ownerId) ==
+                                null
+                            ? null
+                            : () => widget.onOpenMember?.call(book.ownerId),
                       ),
                       const SizedBox(height: AppSpacing.gutter),
                     ],
@@ -167,7 +174,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final repositories = RepositoryScope.of(context);
     final owner = repositories.profiles.findProfile(book.ownerId);
     if (owner == null) throw StateError('Book owner does not exist.');
-    final note = await showBorrowRequestDialog(context, book: book, owner: owner);
+    final note = await showBorrowRequestDialog(
+      context,
+      book: book,
+      owner: owner,
+    );
     if (note == null) return;
     await repositories.lending.createRequest(
       bookId: book.id,
@@ -176,9 +187,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       message: note,
     );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Request sent.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Request sent.')));
     }
   }
 }

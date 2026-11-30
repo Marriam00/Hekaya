@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/models.dart';
 import '../../data/repositories/repository_scope.dart';
+import '../auth/auth_repository_scope.dart';
 import '../auth/widgets/settings_sign_out_button.dart';
 import '../shared/widgets/app_filter_chip.dart';
 import '../shared/widgets/app_header.dart';
@@ -27,17 +28,6 @@ class ProfileSettingsScreen extends StatelessWidget {
       listenable: repositories.changes,
       builder: (context, _) {
         final profile = repositories.profiles.currentProfile;
-        final publicBooks = repositories.books.books
-            .where(
-              (book) =>
-                  book.ownerId == profile.id &&
-                  book.visibility == BookVisibility.public,
-            )
-            .toList();
-        final lendingEnabled =
-            publicBooks.isNotEmpty &&
-            publicBooks.every((book) => book.allowLending);
-
         return Column(
           children: [
             const AppHeader(
@@ -74,6 +64,25 @@ class ProfileSettingsScreen extends StatelessWidget {
                           ?.copyWith(color: AppColors.onSurfaceVariant),
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.spaceSm),
+                  Text(
+                    profile.email.isNotEmpty
+                        ? profile.email
+                        : AuthRepositoryScope.maybeOf(context)
+                                  ?.currentUser
+                                  ?.email ??
+                              '',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceXs),
+                  Text(
+                    'Member since ${_monthYear(profile.createdAt)}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.onSurfaceVariant),
+                  ),
                   const SizedBox(height: AppSpacing.spaceSm),
                   Center(
                     child: OutlinedButton(
@@ -125,24 +134,26 @@ class ProfileSettingsScreen extends StatelessWidget {
                               AppFilterChip(
                                 label: 'Public',
                                 selected:
-                                    repositories.books.defaultVisibility ==
+                                    profile.defaultBookVisibility ==
                                     BookVisibility.public,
                                 paddedTapTarget: true,
-                                onSelected: (_) =>
-                                    repositories.books.setDefaultVisibility(
-                                      BookVisibility.public,
-                                    ),
+                                onSelected: (_) => _saveVisibility(
+                                  context,
+                                  profile,
+                                  BookVisibility.public,
+                                ),
                               ),
                               AppFilterChip(
                                 label: 'Private',
                                 selected:
-                                    repositories.books.defaultVisibility ==
+                                    profile.defaultBookVisibility ==
                                     BookVisibility.private,
                                 paddedTapTarget: true,
-                                onSelected: (_) =>
-                                    repositories.books.setDefaultVisibility(
-                                      BookVisibility.private,
-                                    ),
+                                onSelected: (_) => _saveVisibility(
+                                  context,
+                                  profile,
+                                  BookVisibility.private,
+                                ),
                               ),
                             ],
                           ),
@@ -150,9 +161,27 @@ class ProfileSettingsScreen extends StatelessWidget {
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Allow borrowing'),
-                            value: lendingEnabled,
-                            onChanged: (value) => repositories.books
-                                .setPublicBookLending(profile.id, value),
+                            value: profile.allowBorrowing,
+                            onChanged: (value) async {
+                              try {
+                                await repositories.profiles.updatePreferences(
+                                  allowBorrowing: value,
+                                );
+                                await repositories.books.setPublicBookLending(
+                                  profile.id,
+                                  value,
+                                );
+                              } catch (_) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Could not update borrowing. Please try again.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
                           ),
                         ],
                       ),
@@ -170,13 +199,53 @@ class ProfileSettingsScreen extends StatelessWidget {
   }
 
   Future<void> _editProfile(BuildContext context, Profile profile) async {
-    final updated = await showDialog<Profile>(
+    final saved = await showDialog<bool>(
       context: context,
       builder: (_) => _EditProfileDialog(profile: profile),
     );
-    if (updated != null && context.mounted) {
-      await RepositoryScope.of(context).profiles.saveProfile(updated);
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profile updated.')));
     }
+  }
+
+  Future<void> _saveVisibility(
+    BuildContext context,
+    Profile profile,
+    BookVisibility visibility,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final repositories = RepositoryScope.of(context);
+    try {
+      await repositories.profiles.updatePreferences(
+        defaultBookVisibility: visibility,
+      );
+      await repositories.books.setDefaultVisibility(visibility);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not update visibility. Please try again.'),
+        ),
+      );
+    }
+  }
+
+  String _monthYear(DateTime date) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return '${months[date.month - 1]} ${date.year}';
   }
 }
 
@@ -192,6 +261,8 @@ class _EditProfileDialog extends StatefulWidget {
 class _EditProfileDialogState extends State<_EditProfileDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _bioController;
+  bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -231,6 +302,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               maxLines: 4,
               decoration: const InputDecoration(labelText: 'Bio'),
             ),
+            if (_error != null) ...[
+              const SizedBox(height: AppSpacing.spaceSm),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
           ],
         ),
       ),
@@ -240,15 +318,48 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(
-            widget.profile.copyWith(
-              displayName: _nameController.text.trim(),
-              bio: _bioController.text.trim(),
-            ),
-          ),
-          child: const Text('Save'),
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Save'),
         ),
       ],
     );
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _error = 'Please enter a display name.');
+      return;
+    }
+    if (name.length > 60) {
+      setState(() => _error = 'Display name must be 60 characters or fewer.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await RepositoryScope.of(context).profiles.saveProfile(
+        widget.profile.copyWith(
+          displayName: name,
+          bio: _bioController.text.trim(),
+        ),
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'Could not update your profile. Please try again.';
+        });
+      }
+    }
   }
 }

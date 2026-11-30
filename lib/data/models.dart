@@ -15,6 +15,9 @@ class Profile {
     required this.bio,
     required this.avatarUrl,
     required this.createdAt,
+    this.email = '',
+    this.defaultBookVisibility = BookVisibility.public,
+    this.allowBorrowing = true,
   });
 
   final String id;
@@ -22,14 +25,28 @@ class Profile {
   final String bio;
   final String avatarUrl;
   final DateTime createdAt;
+  final String email;
+  final BookVisibility defaultBookVisibility;
+  final bool allowBorrowing;
 
-  Profile copyWith({String? displayName, String? bio, String? avatarUrl}) {
+  Profile copyWith({
+    String? displayName,
+    String? bio,
+    String? avatarUrl,
+    String? email,
+    BookVisibility? defaultBookVisibility,
+    bool? allowBorrowing,
+  }) {
     return Profile(
       id: id,
       displayName: displayName ?? this.displayName,
       bio: bio ?? this.bio,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       createdAt: createdAt,
+      email: email ?? this.email,
+      defaultBookVisibility:
+          defaultBookVisibility ?? this.defaultBookVisibility,
+      allowBorrowing: allowBorrowing ?? this.allowBorrowing,
     );
   }
 }

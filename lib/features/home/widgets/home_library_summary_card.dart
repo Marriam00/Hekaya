@@ -23,7 +23,7 @@ class HomeLibrarySummaryCard extends StatelessWidget {
         .where((book) => book.visibility == BookVisibility.public)
         .length;
     final privateCount = books.length - publicCount;
-    final recentBooks = [...books]
+    final recentBooks = List<Book>.of(books)
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final recent = recentBooks.take(4).toList();
 

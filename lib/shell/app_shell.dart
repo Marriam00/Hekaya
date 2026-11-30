@@ -29,20 +29,39 @@ class _AppShellState extends State<AppShell> {
       onBorrowingLending: _openBorrowingLending,
       onPostDetails: _openPostDetails,
       onDiscover: () => setState(() => _index = 1),
-      onOpenProfile: _openProfileSettings,
+      onOpenProfile: _switchToOwnProfile,
     ),
-    DiscoverScreen(onOpenProfile: _openProfileSettings),
+    DiscoverScreen(
+      onOpenProfile: _switchToOwnProfile,
+      onOpenMember: _openMemberProfile,
+    ),
     ReadingCornerScreen(
       onOpenThread: _openPostDetails,
       onOpenBook: _openBookDetails,
-      onOpenProfile: _openProfileSettings,
+      onOpenProfile: _switchToOwnProfile,
+      onOpenMember: _openMemberProfile,
     ),
-    MemberProfileScreen(
-      onOpenSettings: _openProfileSettings,
-      onOpenBook: _openBookDetails,
-      onOpenPost: _openPostDetails,
+    ProfileSettingsScreen(
+      onOpenLibrary: _openLibrary,
+      onOpenBorrowing: _openBorrowingLending,
     ),
   ];
+
+  void _openMemberProfile(String profileId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => Scaffold(
+          body: MemberProfileScreen(
+            profileId: profileId,
+            onOpenSettings: _openProfileSettings,
+            onOpenBook: _openBookDetails,
+            onOpenPost: _openPostDetails,
+          ),
+          bottomNavigationBar: _routeNavigation(routeContext),
+        ),
+      ),
+    );
+  }
 
   void _openAddBook({String? bookId}) {
     Navigator.of(context).push(
@@ -66,7 +85,8 @@ class _AppShellState extends State<AppShell> {
             bookId: bookId,
             onBack: () => Navigator.of(routeContext).pop(),
             onEditBook: (id) => _openAddBook(bookId: id),
-            onOpenProfile: _openProfileSettings,
+            onOpenProfile: _switchToOwnProfile,
+            onOpenMember: _openMemberProfile,
           ),
           bottomNavigationBar: _routeNavigation(routeContext),
         ),
@@ -78,7 +98,7 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (routeContext) => Scaffold(
-          body: BorrowingLendingScreen(onOpenProfile: _openProfileSettings),
+          body: BorrowingLendingScreen(onOpenProfile: _switchToOwnProfile),
           bottomNavigationBar: _routeNavigation(routeContext),
         ),
       ),
@@ -99,6 +119,10 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _switchToOwnProfile() {
+    setState(() => _index = 3);
+  }
+
   void _openPostDetails(String postId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -106,8 +130,9 @@ class _AppShellState extends State<AppShell> {
           body: PostDetailsScreen(
             postId: postId,
             onBack: () => Navigator.of(routeContext).pop(),
-            onOpenProfile: _openProfileSettings,
+            onOpenProfile: _switchToOwnProfile,
             onOpenBook: _openBookDetails,
+            onOpenMember: _openMemberProfile,
           ),
           bottomNavigationBar: _routeNavigation(routeContext),
         ),

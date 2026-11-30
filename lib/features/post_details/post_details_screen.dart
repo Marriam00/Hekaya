@@ -17,12 +17,14 @@ class PostDetailsScreen extends StatefulWidget {
     required this.onBack,
     required this.onOpenProfile,
     required this.onOpenBook,
+    this.onOpenMember,
   });
 
   final String postId;
   final VoidCallback onBack;
   final VoidCallback onOpenProfile;
   final ValueChanged<String> onOpenBook;
+  final ValueChanged<String>? onOpenMember;
 
   @override
   State<PostDetailsScreen> createState() => _PostDetailsScreenState();
@@ -105,9 +107,18 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                               ),
                               const SizedBox(width: AppSpacing.spaceSm),
                               Expanded(
-                                child: Text(
-                                  author?.displayName ?? 'Member',
-                                  style: Theme.of(context).textTheme.titleSmall,
+                                child: InkWell(
+                                  onTap: author == null
+                                      ? null
+                                      : () => widget.onOpenMember?.call(
+                                          author.id,
+                                        ),
+                                  child: Text(
+                                    author?.displayName ?? 'Member',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -158,9 +169,8 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                       ),
                       child: Text(
                         'No comments yet.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.onSurfaceVariant),
                       ),
                     )
                   else
@@ -253,14 +263,16 @@ class _CommentCard extends StatelessWidget {
                 ),
                 Text(
                   relativeTime(comment.createdAt),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.spaceSm),
-            Text(comment.content, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              comment.content,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
         ),
       ),

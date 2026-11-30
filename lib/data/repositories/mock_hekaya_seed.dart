@@ -23,15 +23,18 @@ class MockHekayaSeed {
   final String currentProfileId;
   final BookVisibility defaultVisibility;
 
-  factory MockHekayaSeed.create() {
+  factory MockHekayaSeed.create({
+    String currentUserId = 'mock-user',
+    String currentDisplayName = 'Reader',
+    bool includeCurrentBooks = true,
+  }) {
     final now = DateTime.now();
     final profiles = <Profile>[
       Profile(
-        id: 'layla',
-        displayName: 'Layla Al-Khatib',
+        id: currentUserId,
+        displayName: currentDisplayName,
         bio: 'A reader of magical realism and Mediterranean history.',
-        avatarUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAfZqFH8SPCOFTMH2JW6t1llPI-eYKBWT0oAGFp35aVMM37kmzfNuPrl9v8EoZtpyj51a_kc9XGsspddjDd5y66Up-Ee2Zkmv4NaoqlC2NwKChVH9z7U5cIiFoOF0KeY4682pkzClTu3GoNPsf8BSp0xO0lvmQcig72yyVQ2uvB59ywLhEzTihrepj5CZWsNZQQVqgeYb00_Rz0uHoif8S2m-1i_MH5U_riS8a8uOLp',
+        avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfZqFH8SPCOFTMH2JW6t1llPI-eYKBWT0oAGFp35aVMM37kmzfNuPrl9v8EoZtpyj51a_kc9XGsspddjDd5y66Up-Ee2Zkmv4NaoqlC2NwKChVH9z7U5cIiFoOF0KeY4682pkzClTu3GoNPsf8BSp0xO0lvmQcig72yyVQ2uvB59ywLhEzTihrepj5CZWsNZQQVqgeYb00_Rz0uHoif8S2m-1i_MH5U_riS8a8uOLp',
         createdAt: DateTime(2024, 1, 12),
       ),
       Profile(
@@ -40,24 +43,21 @@ class MockHekayaSeed {
         bio:
             'Archivist of magical realism and Mediterranean history. '
             'Coffee drinker, late-night annotator.',
-        avatarUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAc5DJXLYouIh9GbWolY6JRugBDuGGkiFbpKXNlFw_pgN6mXTtNICRzaGvMbwMM0gIw4DQN8Oty1xXK1-e66J4MgPnvSJ1vt9uP7yirWz8OlMSqf6t6n9qGtxpEbRexlWrzvM5cHUSrEBPLATLtACrR67sf26S7Z7UH5I5w-ra-LLDVQnjNbDBWdQ3rAz7ozgWCG--QCC22oW6NSgTbW4RplF0gfdkA0JbvbIBm_HIz',
+        avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAc5DJXLYouIh9GbWolY6JRugBDuGGkiFbpKXNlFw_pgN6mXTtNICRzaGvMbwMM0gIw4DQN8Oty1xXK1-e66J4MgPnvSJ1vt9uP7yirWz8OlMSqf6t6n9qGtxpEbRexlWrzvM5cHUSrEBPLATLtACrR67sf26S7Z7UH5I5w-ra-LLDVQnjNbDBWdQ3rAz7ozgWCG--QCC22oW6NSgTbW4RplF0gfdkA0JbvbIBm_HIz',
         createdAt: DateTime(2023, 10, 4),
       ),
       Profile(
         id: 'omar',
         displayName: 'Omar Farooq',
         bio: 'Collector of modern fiction and quiet mornings.',
-        avatarUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAcHOwX907eLqGqy1tshtAYdl876PLAynuGsZDXO5kKSjGahqgEzMwoev_Gls2itAR8Xxnhk8pCmow-FxzkJdvssdKYUqR8zc2PM7jUcYp8-y85kwzBiLp5FTb5VYIvSY8goDSdJWq4fsus79bUUH-IjU-YtQHzqtn8wxmzkzlA3gCPVz2Qv0X5UxPbK6NHvpS11SCw0dOdZFJCx9S7060gxusvzPFT5BTuP4G8c-lf',
+        avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAcHOwX907eLqGqy1tshtAYdl876PLAynuGsZDXO5kKSjGahqgEzMwoev_Gls2itAR8Xxnhk8pCmow-FxzkJdvssdKYUqR8zc2PM7jUcYp8-y85kwzBiLp5FTb5VYIvSY8goDSdJWq4fsus79bUUH-IjU-YtQHzqtn8wxmzkzlA3gCPVz2Qv0X5UxPbK6NHvpS11SCw0dOdZFJCx9S7060gxusvzPFT5BTuP4G8c-lf',
         createdAt: DateTime(2024, 3, 8),
       ),
       Profile(
         id: 'sarah',
         displayName: 'Sarah Chen',
         bio: 'Stories, translations, and the places between them.',
-        avatarUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuARnOm-u-BTJLteLdESWa4HF8TIHo5v0vYDGDtd0bbSixEVcsvz_O2KHtoQO47Gkj3WalgGV0wDVaJNqP1YFWZsr7TxItyjzWUOIoAYlS8baJmXJnNODq9zJ24coqhWnKW1izvpmiN3nCgim4QOiZtoEXwxTthc4Z7EyIeVWJDHJUinHPs8JkRMYv2CiAfl3iOl1qhyBm6BsR93GICFak7tAhJVrnYF5t98nVilUOjO',
+        avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuARnOm-u-BTJLteLdESWa4HF8TIHo5v0vYDGDtd0bbSixEVcsvz_O2KHtoQO47Gkj3WalgGV0wDVaJNqP1YFWZsr7TxItyjzWUOIoAYlS8baJmXJnNODq9zJ24coqhWnKW1izvpmiN3nCgim4QOiZtoEXwxTthc4Z7EyIeVWJDHJUinHPs8JkRMYv2CiAfl3iOl1qhyBm6BsR93GICFak7tAhJVrnYF5t98nVilUOjO',
         createdAt: DateTime(2024, 2, 20),
       ),
     ];
@@ -65,11 +65,10 @@ class MockHekayaSeed {
     final books = <Book>[
       Book(
         id: 'shadow-of-the-wind',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'The Shadow of the Wind',
         author: 'Carlos Ruiz Zafón',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuBqEVlbnIXhbj-1lHjqe3zBjGNsUD5vccUsKTzQ4VD55KIMZvdFXuvDy4uvC1vjDKiVIV_tpOf_f1gIdm0KblU4PgaysYhCpgoQULs--dst0Y_YcSatDb2PM7_JcniMQew_wS55zJ0v8RY4hwfVDsHzZQqYKHv4gIpcZmy42nYI5vNmgNNyjjKl_k8WnqxSSltVvevsyjjAZvEsLbt8O3IbYlDoenetMxv7Azeisjwr',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBqEVlbnIXhbj-1lHjqe3zBjGNsUD5vccUsKTzQ4VD55KIMZvdFXuvDy4uvC1vjDKiVIV_tpOf_f1gIdm0KblU4PgaysYhCpgoQULs--dst0Y_YcSatDb2PM7_JcniMQew_wS55zJ0v8RY4hwfVDsHzZQqYKHv4gIpcZmy42nYI5vNmgNNyjjKl_k8WnqxSSltVvevsyjjAZvEsLbt8O3IbYlDoenetMxv7Azeisjwr',
         description: 'A mystery hidden in the forgotten books of Barcelona.',
         genre: 'Mystery',
         visibility: BookVisibility.public,
@@ -79,11 +78,10 @@ class MockHekayaSeed {
       ),
       Book(
         id: 'book-of-disquiet',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'The Book of Disquiet',
         author: 'Fernando Pessoa',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuCEObPj0-YGrCC1-9ulxwQRK70hRaw3-_v1TpC1c-_BIGftlY65xGLg6z-q4fv7m8KmXfGCRQTBAzfzhbFrCWLmmEsq3M2Z8UYUqCYUm86JPQqxM9wxnfw0JVHwyEUT5lS1GwJQWGLAjysgIJ7HaS9r3ikHJmnIGmhmFRZdSUlL6CycOIAKjsgFuenNONO2Ky1A-_XURjIV6T7ObY3btBIfsTuTa3SFcEgQ-_tLaqer',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCEObPj0-YGrCC1-9ulxwQRK70hRaw3-_v1TpC1c-_BIGftlY65xGLg6z-q4fv7m8KmXfGCRQTBAzfzhbFrCWLmmEsq3M2Z8UYUqCYUm86JPQqxM9wxnfw0JVHwyEUT5lS1GwJQWGLAjysgIJ7HaS9r3ikHJmnIGmhmFRZdSUlL6CycOIAKjsgFuenNONO2Ky1A-_XURjIV6T7ObY3btBIfsTuTa3SFcEgQ-_tLaqer',
         description: 'Fragments of thought, solitude, and the city of Lisbon.',
         genre: 'Philosophy',
         visibility: BookVisibility.public,
@@ -93,11 +91,10 @@ class MockHekayaSeed {
       ),
       Book(
         id: 'labyrinths',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'Labyrinths',
         author: 'Jorge Luis Borges',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuCMw1eFOVVTdd2iAkzj-kWNU_zpaS6qRZisf63RBtYNDkBOxdAIuz3D_RROphrL1rdwfqONc8Mzmkyf22Z1lxqmQ3bWK3M5kK-ZuENG8Q2Vw1FoguBhEyqxnzyxWYvZpNQRHSwOCzTNmbvf86CE8DD_gnUio7DX8qW7O4hSU_5HbuR2jzgd0dF8Fu3rbsbXxPvQ4Gpni7IDnGfaHXCX5Np81GZ6AX5C7p9S5bxyBWWA',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCMw1eFOVVTdd2iAkzj-kWNU_zpaS6qRZisf63RBtYNDkBOxdAIuz3D_RROphrL1rdwfqONc8Mzmkyf22Z1lxqmQ3bWK3M5kK-ZuENG8Q2Vw1FoguBhEyqxnzyxWYvZpNQRHSwOCzTNmbvf86CE8DD_gnUio7DX8qW7O4hSU_5HbuR2jzgd0dF8Fu3rbsbXxPvQ4Gpni7IDnGfaHXCX5Np81GZ6AX5C7p9S5bxyBWWA',
         description: 'Stories about time, infinity, and imagined worlds.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -107,11 +104,10 @@ class MockHekayaSeed {
       ),
       Book(
         id: 'ficciones',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'Ficciones',
         author: 'Jorge Luis Borges',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuCmu6quQXNkQh8mctnCekjp5BJ-2jXOn82kq3FrdzNst5w0ZJZMH6vcC_w30mNeUiU85way0sHdps4zbTfJ5qUV6fOLk1Qwp_J6AZJkGNvnNGETTb_SRfINUGe2lNiMdpQ00GhDQh0adsMfxC-wQ9lowJy2w-qyZPydvv2xLQzruuSvIXWrPcZNViLdt5nXdSjSByiFX_zSpDEHmD7luVxNFj20-WX7Xfker-X6k3kN',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCmu6quQXNkQh8mctnCekjp5BJ-2jXOn82kq3FrdzNst5w0ZJZMH6vcC_w30mNeUiU85way0sHdps4zbTfJ5qUV6fOLk1Qwp_J6AZJkGNvnNGETTb_SRfINUGe2lNiMdpQ00GhDQh0adsMfxC-wQ9lowJy2w-qyZPydvv2xLQzruuSvIXWrPcZNViLdt5nXdSjSByiFX_zSpDEHmD7luVxNFj20-WX7Xfker-X6k3kN',
         description: 'A collection of stories by Jorge Luis Borges.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -121,11 +117,10 @@ class MockHekayaSeed {
       ),
       Book(
         id: 'kafka-on-the-shore',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'Kafka on the Shore',
         author: 'Haruki Murakami',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuArvaynL9_2uwl4uSTUspWNrJ8Thll9zUJnjDnelayMe3256uTAjvNlqQ5yWJRwImP8-LXp4xO0MYuIYkhUFK2HkcI8gWOwWzJPL2g7ov98hR0DPEER-ySgDyGqyK-kJf4QoxMLPBRbjToIgzKo7EP06IsyfWvWkn_isTiojS6YS10t3e_elnjD6Z0vji5UtANhEPOh-ub9jTyub52x1GEbEISYnNjS81B65uY4DzcK',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuArvaynL9_2uwl4uSTUspWNrJ8Thll9zUJnjDnelayMe3256uTAjvNlqQ5yWJRwImP8-LXp4xO0MYuIYkhUFK2HkcI8gWOwWzJPL2g7ov98hR0DPEER-ySgDyGqyK-kJf4QoxMLPBRbjToIgzKo7EP06IsyfWvWkn_isTiojS6YS10t3e_elnjD6Z0vji5UtANhEPOh-ub9jTyub52x1GEbEISYnNjS81B65uY4DzcK',
         description: 'A dreamlike journey through memory and identity.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -135,7 +130,7 @@ class MockHekayaSeed {
       ),
       Book(
         id: 'gentleman-in-moscow',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         title: 'A Gentleman in Moscow',
         author: 'Amor Towles',
         coverUrl: '',
@@ -151,8 +146,7 @@ class MockHekayaSeed {
         ownerId: 'karim',
         title: 'Invisible Cities',
         author: 'Italo Calvino',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuDcUk2KYkXgq_FURrfe2c1L3ewPMQDUTjp6KafzeQAAh_BVr46wEySgjC8JDqvNW1HUlWplvVc-bDDt4QQ1lvilEPo_RvMmSInm7iWVA2eJOHqgZ1sAMn2hCORWqbmFCVI3OPHVw489673xSjIAl_rlcyC5RZlhppAwfp8WcuhDB4q_tYG_xtu6ORCpgln5TAUyJsZhGh_zPpmfv3AimF-pKX-o_l7LvvRB46QRMLUD',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDcUk2KYkXgq_FURrfe2c1L3ewPMQDUTjp6KafzeQAAh_BVr46wEySgjC8JDqvNW1HUlWplvVc-bDDt4QQ1lvilEPo_RvMmSInm7iWVA2eJOHqgZ1sAMn2hCORWqbmFCVI3OPHVw489673xSjIAl_rlcyC5RZlhppAwfp8WcuhDB4q_tYG_xtu6ORCpgln5TAUyJsZhGh_zPpmfv3AimF-pKX-o_l7LvvRB46QRMLUD',
         description: 'A traveler recounts the cities of an imagined empire.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -165,8 +159,7 @@ class MockHekayaSeed {
         ownerId: 'karim',
         title: 'The Master and Margarita',
         author: 'Mikhail Bulgakov',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAw_ElpSOsYg5BPk09ldumZaubJG9_3JAjs5JGz06o4bHCeifZyhOA3quEYJ4iB5Hj35xZMMLY6pIhQLr06zYDaxR_9vkIXoXlP7f8_uJ7pFp0AK_DHjWyPxMxbmnO6Q0pRb3IRQRSVGy3X2aZv2C1fKr8_tDnmujpJgXKt09ILKrOHpPNdv_CZjz4KMv_qlGYPsKAwZO99CTT7NquqU1IFx1fDm8dh326godqFaiSS',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAw_ElpSOsYg5BPk09ldumZaubJG9_3JAjs5JGz06o4bHCeifZyhOA3quEYJ4iB5Hj35xZMMLY6pIhQLr06zYDaxR_9vkIXoXlP7f8_uJ7pFp0AK_DHjWyPxMxbmnO6Q0pRb3IRQRSVGy3X2aZv2C1fKr8_tDnmujpJgXKt09ILKrOHpPNdv_CZjz4KMv_qlGYPsKAwZO99CTT7NquqU1IFx1fDm8dh326godqFaiSS',
         description: 'Satire, love, and the fantastic in Soviet Moscow.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -179,8 +172,7 @@ class MockHekayaSeed {
         ownerId: 'sarah',
         title: 'Orlando',
         author: 'Virginia Woolf',
-        coverUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuA3x5pyMmNHkNC2ahHH4r4e-0FtaWbM910vyveWN8EfXCv0HaXq6Fz_l9BJYeuWfAzdKMNvyQecemg1_Fc-BtoHD2PTiZLTRd3prA5q7LrZNroUTS517hWWi_pbdFP3CvdH4qi-vlso1NgDelbC6C2S463Q_eEa28yNhCjojCiKR0c4ObmvOnqO9byf1_9bmkR6X59msaNV6WUWxjzfoISdwFWUCQg3lMD68_ABKSRM',
+        coverUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA3x5pyMmNHkNC2ahHH4r4e-0FtaWbM910vyveWN8EfXCv0HaXq6Fz_l9BJYeuWfAzdKMNvyQecemg1_Fc-BtoHD2PTiZLTRd3prA5q7LrZNroUTS517hWWi_pbdFP3CvdH4qi-vlso1NgDelbC6C2S463Q_eEa28yNhCjojCiKR0c4ObmvOnqO9byf1_9bmkR6X59msaNV6WUWxjzfoISdwFWUCQg3lMD68_ABKSRM',
         description: 'A playful biography that travels across centuries.',
         genre: 'Fiction',
         visibility: BookVisibility.public,
@@ -195,7 +187,7 @@ class MockHekayaSeed {
         id: 'request-omar-kafka',
         bookId: 'kafka-on-the-shore',
         requesterId: 'omar',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         message: 'I would love to read this for our next circle discussion.',
         status: BorrowRequestStatus.pending,
         createdAt: now.subtract(const Duration(hours: 2)),
@@ -203,7 +195,7 @@ class MockHekayaSeed {
       BorrowRequest(
         id: 'request-layla-master',
         bookId: 'master-and-margarita',
-        requesterId: 'layla',
+        requesterId: currentUserId,
         ownerId: 'karim',
         message: 'Could I borrow this for the weekend?',
         status: BorrowRequestStatus.pending,
@@ -216,7 +208,7 @@ class MockHekayaSeed {
         id: 'loan-ficciones',
         bookId: 'ficciones',
         borrowerId: 'sarah',
-        ownerId: 'layla',
+        ownerId: currentUserId,
         status: LoanStatus.active,
         borrowedAt: now.subtract(const Duration(days: 9)),
         expectedReturnAt: now.add(const Duration(days: 5)),
@@ -225,7 +217,7 @@ class MockHekayaSeed {
       Loan(
         id: 'loan-invisible-cities',
         bookId: 'invisible-cities',
-        borrowerId: 'layla',
+        borrowerId: currentUserId,
         ownerId: 'karim',
         status: LoanStatus.active,
         borrowedAt: now.subtract(const Duration(days: 8)),
@@ -249,7 +241,7 @@ class MockHekayaSeed {
       ),
       Post(
         id: 'post-layla-invisible-cities',
-        authorId: 'layla',
+        authorId: currentUserId,
         bookId: 'invisible-cities',
         content:
             'Revisiting Calvino’s Invisible Cities tonight. How many of us '
@@ -274,7 +266,7 @@ class MockHekayaSeed {
       Comment(
         id: 'comment-karim-1',
         postId: 'post-karim-invisible-cities',
-        authorId: 'layla',
+        authorId: currentUserId,
         content: 'I keep returning to Zaira and the memories held in objects.',
         createdAt: now.subtract(const Duration(minutes: 15)),
       ),
@@ -302,7 +294,7 @@ class MockHekayaSeed {
       Comment(
         id: 'comment-layla-2',
         postId: 'post-karim-invisible-cities',
-        authorId: 'layla',
+        authorId: currentUserId,
         content: 'Perhaps every map is also a map of what we miss.',
         createdAt: now.subtract(const Duration(minutes: 6)),
       ),
@@ -336,9 +328,12 @@ class MockHekayaSeed {
       ),
     ];
 
+    final visibleBooks = includeCurrentBooks
+        ? books
+        : books.where((book) => book.ownerId != currentUserId).toList();
     return MockHekayaSeed(
       profiles: profiles,
-      books: books,
+      books: visibleBooks,
       bookNotes: const [
         BookNote(
           id: 'note-ficciones',
@@ -346,11 +341,24 @@ class MockHekayaSeed {
           content: 'A favorite copy to revisit when the evenings turn quiet.',
         ),
       ],
-      requests: requests,
-      loans: loans,
+      requests: includeCurrentBooks
+          ? requests
+          : requests
+                .where(
+                  (request) =>
+                      visibleBooks.any((book) => book.id == request.bookId),
+                )
+                .toList(),
+      loans: includeCurrentBooks
+          ? loans
+          : loans
+                .where(
+                  (loan) => visibleBooks.any((book) => book.id == loan.bookId),
+                )
+                .toList(),
       posts: posts,
       comments: comments,
-      currentProfileId: 'layla',
+      currentProfileId: currentUserId,
       defaultVisibility: BookVisibility.public,
     );
   }

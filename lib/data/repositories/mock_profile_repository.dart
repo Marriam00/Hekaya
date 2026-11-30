@@ -35,4 +35,20 @@ class MockProfileRepository extends ProfileRepository {
     _profiles[index] = profile;
     notifyListeners();
   }
+
+  @override
+  Future<void> updatePreferences({
+    BookVisibility? defaultBookVisibility,
+    bool? allowBorrowing,
+  }) async {
+    final index = _profiles.indexWhere(
+      (profile) => profile.id == currentProfileId,
+    );
+    if (index == -1) throw StateError('Current profile does not exist.');
+    _profiles[index] = _profiles[index].copyWith(
+      defaultBookVisibility: defaultBookVisibility,
+      allowBorrowing: allowBorrowing,
+    );
+    notifyListeners();
+  }
 }

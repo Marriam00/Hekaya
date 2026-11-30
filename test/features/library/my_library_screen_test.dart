@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hekaya/data/models.dart';
 import 'package:hekaya/data/repositories/hekaya_repositories.dart';
 import 'package:hekaya/features/library/my_library_screen.dart';
+
 import '../../helpers/test_app.dart';
 
 void main() {
@@ -31,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('The Shadow of the Wind'), findsOneWidget);
+    expect(find.text('The Shadow of the Wind'), findsWidgets);
 
     await tester.tap(find.byTooltip('Book actions').first);
     await tester.pumpAndSettle();

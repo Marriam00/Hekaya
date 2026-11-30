@@ -17,6 +17,14 @@ class MockBooksRepository extends BooksRepository {
   late BookVisibility _defaultVisibility;
 
   @override
+  bool get isLoading => false;
+  @override
+  Object? get loadError => null;
+
+  @override
+  Future<void> reload() async {}
+
+  @override
   List<Book> get books => List.unmodifiable(_books);
 
   @override
@@ -52,11 +60,7 @@ class MockBooksRepository extends BooksRepository {
       if (noteIndex != -1) _notes.removeAt(noteIndex);
     } else if (noteIndex == -1) {
       _notes.add(
-        BookNote(
-          id: 'note-${book.id}',
-          bookId: book.id,
-          content: content,
-        ),
+        BookNote(id: 'note-${book.id}', bookId: book.id, content: content),
       );
     } else {
       _notes[noteIndex] = BookNote(
@@ -101,7 +105,9 @@ class MockBooksRepository extends BooksRepository {
         changed = true;
       }
     }
-    if (changed) notifyListeners();
+    if (changed) {
+      notifyListeners();
+    }
   }
 
   @override
@@ -115,8 +121,17 @@ class MockBooksRepository extends BooksRepository {
   Future<void> deleteBook(String bookId) async {
     final before = _books.length;
     _books.removeWhere((book) => book.id == bookId);
-    if (_books.length == before) throw StateError('Book $bookId does not exist.');
+    if (_books.length == before) {
+      throw StateError('Book $bookId does not exist.');
+    }
     _notes.removeWhere((note) => note.bookId == bookId);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setCoverUrl(String bookId, String coverUrl) async {
+    final index = _requireBookIndex(bookId);
+    _books[index] = _books[index].copyWith(coverUrl: coverUrl);
     notifyListeners();
   }
 

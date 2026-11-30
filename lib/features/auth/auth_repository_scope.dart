@@ -21,6 +21,12 @@ class AuthRepositoryScope extends InheritedWidget {
     return scope!.repository;
   }
 
+  static AuthRepository? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<AuthRepositoryScope>()
+        ?.repository;
+  }
+
   @override
   bool updateShouldNotify(AuthRepositoryScope oldWidget) =>
       repository != oldWidget.repository;

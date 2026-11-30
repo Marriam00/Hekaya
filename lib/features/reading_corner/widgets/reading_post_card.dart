@@ -17,6 +17,7 @@ class ReadingPostCard extends StatelessWidget {
     required this.commentCount,
     required this.onOpenPost,
     required this.onOpenBook,
+    this.onOpenMember,
   });
 
   final Post post;
@@ -25,6 +26,7 @@ class ReadingPostCard extends StatelessWidget {
   final int commentCount;
   final VoidCallback onOpenPost;
   final ValueChanged<String> onOpenBook;
+  final ValueChanged<String>? onOpenMember;
 
   @override
   Widget build(BuildContext context) {
@@ -37,31 +39,43 @@ class ReadingPostCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                MemberAvatar(
-                  name: author?.displayName ?? 'Member',
-                  imageUrl: author?.avatarUrl,
-                  size: AppSpacing.composerAvatarSize,
+                InkWell(
+                  onTap: author == null
+                      ? null
+                      : () => onOpenMember?.call(author!.id),
+                  child: MemberAvatar(
+                    name: author?.displayName ?? 'Member',
+                    imageUrl: author?.avatarUrl,
+                    size: AppSpacing.composerAvatarSize,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.spaceSm),
                 Expanded(
-                  child: Text(
-                    author?.displayName ?? 'Member',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge,
+                  child: InkWell(
+                    onTap: author == null
+                        ? null
+                        : () => onOpenMember?.call(author!.id),
+                    child: Text(
+                      author?.displayName ?? 'Member',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
                   ),
                 ),
                 Text(
                   relativeTime(post.createdAt),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.gutterCompact),
             if (post.type == PostType.question) ...[
-              const StatusBadge(label: 'Question', tone: StatusBadgeTone.primary),
+              const StatusBadge(
+                label: 'Question',
+                tone: StatusBadgeTone.primary,
+              ),
               const SizedBox(height: AppSpacing.spaceSm),
             ],
             Text(post.content, style: Theme.of(context).textTheme.bodyMedium),

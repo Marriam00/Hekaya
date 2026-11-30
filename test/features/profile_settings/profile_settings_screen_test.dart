@@ -29,6 +29,8 @@ void main() {
 
     expect(find.text('Sign Out'), findsNothing);
     expect(find.text('Invite a Reader'), findsNothing);
+    await tester.ensureVisible(find.text('Private').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Private').first);
     await tester.pumpAndSettle();
     expect(repositories.books.defaultVisibility, BookVisibility.private);
@@ -41,7 +43,7 @@ void main() {
       repositories.books.books
           .where(
             (book) =>
-                book.ownerId == 'layla' &&
+                book.ownerId == repositories.profiles.currentProfileId &&
                 book.visibility == BookVisibility.public,
           )
           .every((book) => !book.allowLending),

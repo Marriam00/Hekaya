@@ -15,6 +15,7 @@ class DiscoverBookCard extends StatelessWidget {
     required this.available,
     required this.requestPending,
     required this.onRequest,
+    this.onOpenOwner,
   });
 
   final Book book;
@@ -22,6 +23,7 @@ class DiscoverBookCard extends StatelessWidget {
   final bool available;
   final bool requestPending;
   final VoidCallback onRequest;
+  final VoidCallback? onOpenOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -57,11 +59,14 @@ class DiscoverBookCard extends StatelessWidget {
                         ?.copyWith(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.spaceXs),
-                  Text(
-                    'Owner: ${owner?.displayName ?? 'Member'}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  InkWell(
+                    onTap: onOpenOwner,
+                    child: Text(
+                      'Owner: ${owner?.displayName ?? 'Member'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.spaceSm),
                   Wrap(

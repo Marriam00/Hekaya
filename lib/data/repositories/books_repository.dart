@@ -8,8 +8,12 @@ abstract class BooksRepository extends ChangeNotifier {
   Book? findBook(String id);
   List<BookNote> notesFor(String bookId);
   BookVisibility get defaultVisibility;
+  bool get isLoading;
+  Object? get loadError;
 
   Future<void> saveBook(Book book, {required String privateNote});
+  Future<void> reload();
+  Future<void> setCoverUrl(String bookId, String coverUrl);
   Future<void> setVisibility(String bookId, BookVisibility visibility);
   Future<void> setAllowLending(String bookId, bool allowed);
   Future<void> setPublicBookLending(String ownerId, bool allowed);

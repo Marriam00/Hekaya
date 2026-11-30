@@ -16,11 +16,13 @@ class ReadingCornerScreen extends StatefulWidget {
     required this.onOpenThread,
     required this.onOpenBook,
     required this.onOpenProfile,
+    this.onOpenMember,
   });
 
   final ValueChanged<String> onOpenThread;
   final ValueChanged<String> onOpenBook;
   final VoidCallback onOpenProfile;
+  final ValueChanged<String>? onOpenMember;
 
   @override
   State<ReadingCornerScreen> createState() => _ReadingCornerScreenState();
@@ -39,7 +41,7 @@ class _ReadingCornerScreenState extends State<ReadingCornerScreen> {
         final ownedBooks = repositories.books.books
             .where((book) => book.ownerId == currentProfile.id)
             .toList();
-        final posts = [...repositories.posts.posts]
+        final posts = List<Post>.of(repositories.posts.posts)
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         final visiblePosts = posts.where((post) {
           return switch (_filter) {
@@ -137,6 +139,7 @@ class _ReadingCornerScreenState extends State<ReadingCornerScreen> {
                             .length,
                         onOpenPost: () => widget.onOpenThread(post.id),
                         onOpenBook: widget.onOpenBook,
+                        onOpenMember: widget.onOpenMember,
                       ),
                       const SizedBox(height: AppSpacing.gutter),
                     ],

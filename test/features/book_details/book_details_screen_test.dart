@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hekaya/data/models.dart';
 import 'package:hekaya/data/repositories/hekaya_repositories.dart';
 import 'package:hekaya/features/book_details/book_details_screen.dart';
+
 import '../../helpers/test_app.dart';
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
       repositories.lending.requests.any(
         (request) =>
             request.bookId == 'orlando' &&
-            request.requesterId == 'layla' &&
+            request.requesterId == repositories.profiles.currentProfileId &&
             request.status == BorrowRequestStatus.pending,
       ),
       isTrue,

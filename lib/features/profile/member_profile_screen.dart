@@ -43,7 +43,7 @@ class MemberProfileScreen extends StatelessWidget {
                 .toList()
               ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         final latestPost =
-            repositories.posts.posts
+            List<Post>.of(repositories.posts.posts)
                 .where((post) => post.authorId == profileId)
                 .toList()
               ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -56,6 +56,7 @@ class MemberProfileScreen extends StatelessWidget {
               profileName: current.displayName,
               profileImageUrl: current.avatarUrl,
               onProfileTap: onOpenSettings,
+              onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(
               child: ListView(

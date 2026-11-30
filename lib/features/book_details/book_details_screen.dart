@@ -20,12 +20,14 @@ class BookDetailsScreen extends StatelessWidget {
     required this.onBack,
     required this.onEditBook,
     required this.onOpenProfile,
+    this.onOpenMember,
   });
 
   final String bookId;
   final VoidCallback onBack;
   final ValueChanged<String> onEditBook;
   final VoidCallback onOpenProfile;
+  final ValueChanged<String>? onOpenMember;
 
   @override
   Widget build(BuildContext context) {
@@ -152,9 +154,16 @@ class BookDetailsScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: AppSpacing.spaceSm),
                               Expanded(
-                                child: Text(
-                                  owner?.displayName ?? 'Member',
-                                  style: Theme.of(context).textTheme.bodyMedium,
+                                child: InkWell(
+                                  onTap: owner == null
+                                      ? null
+                                      : () => onOpenMember?.call(owner.id),
+                                  child: Text(
+                                    owner?.displayName ?? 'Member',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
                                 ),
                               ),
                             ],

@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../data/repositories/repository_scope.dart';
 import '../shared/widgets/app_header.dart';
 import '../shared/widgets/app_search_field.dart';
+import '../shared/widgets/app_buttons.dart';
 import 'widgets/home_discover_banner.dart';
 import 'widgets/home_greeting_section.dart';
 import 'widgets/home_latest_post_card.dart';
@@ -41,7 +42,9 @@ class HomeScreen extends StatelessWidget {
             .where((book) => book.ownerId == currentProfile.id)
             .toList();
         final currentBook = firstOrNull(
-          ownedBooks.where((book) => book.readingStatus == ReadingStatus.reading),
+          ownedBooks.where(
+            (book) => book.readingStatus == ReadingStatus.reading,
+          ),
         );
         final incomingRequests = repositories.lending.requests
             .where(
@@ -71,7 +74,7 @@ class HomeScreen extends StatelessWidget {
         final borrower = activeLoan == null
             ? null
             : repositories.profiles.findProfile(activeLoan.borrowerId);
-        final latestPosts = [...repositories.posts.posts]
+        final latestPosts = List<Post>.of(repositories.posts.posts)
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         final latestPost = firstOrNull(latestPosts);
         final postAuthor = latestPost == null
@@ -87,6 +90,46 @@ class HomeScreen extends StatelessWidget {
                   book.ownerId != currentProfile.id,
             )
             .length;
+        if (repositories.books.isLoading) {
+          return Column(
+            children: [
+              AppHeader(
+                sectionLabel: 'Home',
+                profileName: currentProfile.displayName,
+                profileImageUrl: currentProfile.avatarUrl,
+                onProfileTap: onOpenProfile,
+              ),
+              const Expanded(child: Center(child: CircularProgressIndicator())),
+            ],
+          );
+        }
+        if (repositories.books.loadError != null) {
+          return Column(
+            children: [
+              AppHeader(
+                sectionLabel: 'Home',
+                profileName: currentProfile.displayName,
+                profileImageUrl: currentProfile.avatarUrl,
+                onProfileTap: onOpenProfile,
+              ),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Could not load your library.'),
+                      const SizedBox(height: AppSpacing.spaceSm),
+                      AppPrimaryButton(
+                        label: 'Retry',
+                        onPressed: () => repositories.books.reload(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
 
         return Column(
           children: [
@@ -136,7 +179,8 @@ class HomeScreen extends StatelessWidget {
                       activeCount: incomingRequests.length + lentLoans.length,
                       onAccept: request == null
                           ? onBorrowingLending
-                          : () => repositories.lending.acceptRequest(request.id),
+                          : () =>
+                                repositories.lending.acceptRequest(request.id),
                       onDecline: request == null
                           ? onBorrowingLending
                           : () =>

@@ -48,7 +48,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       repositories.lending.requests
-          .firstWhere((request) => request.id == 'request-layla-master')
+          .firstWhere(
+            (request) =>
+                request.requesterId == repositories.profiles.currentProfileId,
+          )
           .status,
       BorrowRequestStatus.cancelled,
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'dart:typed_data';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/models.dart';
@@ -31,6 +33,8 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
   bool _allowLending = false;
   bool _initialized = false;
   bool _saving = false;
+  Uint8List? _pendingCoverBytes;
+  bool _removeCover = false;
 
   static const _genres = [
     'Fiction',
@@ -99,12 +103,14 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                   controller: _titleController,
                   label: 'Title',
                   requiredField: true,
+                  maxLength: 200,
                 ),
                 const SizedBox(height: AppSpacing.gutterCompact),
                 _textField(
                   controller: _authorController,
                   label: 'Author',
                   requiredField: true,
+                  maxLength: 200,
                 ),
                 const SizedBox(height: AppSpacing.gutterCompact),
                 Text('Genre', style: Theme.of(context).textTheme.labelLarge),
@@ -190,17 +196,51 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
         padding: const EdgeInsets.all(AppSpacing.gutter),
         child: Row(
           children: [
-            BookCoverCard(
-              title: book?.title ?? 'Book cover',
-              coverReference: book?.coverUrl,
+            SizedBox(
               width: AppSpacing.bookCoverWidth,
-              showMetadata: false,
+              child: AspectRatio(
+                aspectRatio: 2 / 3,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.bookCover),
+                  child: _pendingCoverBytes != null
+                      ? Image.memory(_pendingCoverBytes!, fit: BoxFit.cover)
+                      : BookCoverCard(
+                          title: _titleController.text.trim().isEmpty
+                              ? 'Book cover'
+                              : _titleController.text.trim(),
+                          coverReference: _removeCover ? '' : book?.coverUrl,
+                          showMetadata: false,
+                          width: AppSpacing.bookCoverWidth,
+                        ),
+                ),
+              ),
             ),
             const SizedBox(width: AppSpacing.gutter),
             Expanded(
-              child: Text(
-                'Book cover',
-                style: Theme.of(context).textTheme.titleMedium,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Book cover',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.spaceSm),
+                  OutlinedButton(
+                    onPressed: _pickCover,
+                    child: Text(
+                      book?.coverUrl.isNotEmpty == true ||
+                              _pendingCoverBytes != null
+                          ? 'Change cover'
+                          : 'Add cover',
+                    ),
+                  ),
+                  if (book?.coverUrl.isNotEmpty == true ||
+                      _pendingCoverBytes != null)
+                    TextButton(
+                      onPressed: _removeCoverPhoto,
+                      child: const Text('Remove cover'),
+                    ),
+                ],
               ),
             ),
           ],
@@ -215,16 +255,25 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
     bool requiredField = false,
     int minLines = 1,
     int maxLines = 1,
+    int? maxLength,
   }) {
     return TextFormField(
       controller: controller,
       minLines: minLines,
       maxLines: maxLines,
       textCapitalization: TextCapitalization.sentences,
+      maxLength: maxLength,
       decoration: InputDecoration(labelText: label),
       validator: requiredField
-          ? (value) =>
-                value == null || value.trim().isEmpty ? 'Enter a $label.' : null
+          ? (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Enter a $label.';
+              }
+              if (value.trim().length > 200) {
+                return '$label must be 200 characters or fewer.';
+              }
+              return null;
+            }
           : null,
     );
   }
@@ -245,18 +294,51 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
     _allowLending = book?.allowLending ?? false;
   }
 
+  Future<void> _pickCover() async {
+    final service = RepositoryScope.of(context).imageStorage;
+    if (service == null) return;
+    try {
+      final picked = await service.pickImage();
+      if (picked != null && mounted) {
+        setState(() {
+          _pendingCoverBytes = picked.bytes;
+          _removeCover = false;
+        });
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is StateError
+                ? error.message
+                : 'Could not select this image. Please try another.',
+          ),
+        ),
+      );
+    }
+  }
+
+  void _removeCoverPhoto() {
+    setState(() {
+      _pendingCoverBytes = null;
+      _removeCover = true;
+    });
+  }
+
   Future<void> _save(Book? existingBook) async {
     if (!_formKey.currentState!.validate()) return;
     final repositories = RepositoryScope.of(context);
     final currentProfile = repositories.profiles.currentProfile;
     final visibility = _visibility ?? BookVisibility.public;
     setState(() => _saving = true);
+    final oldCover = existingBook?.coverUrl ?? '';
     final book = Book(
       id: existingBook?.id ?? 'book-${DateTime.now().microsecondsSinceEpoch}',
       ownerId: existingBook?.ownerId ?? currentProfile.id,
       title: _titleController.text.trim(),
       author: _authorController.text.trim(),
-      coverUrl: existingBook?.coverUrl ?? '',
+      coverUrl: _removeCover ? '' : oldCover,
       description: _descriptionController.text.trim(),
       genre: _genre,
       visibility: visibility,
@@ -269,6 +351,52 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
         book,
         privateNote: _notesController.text,
       );
+      if (_pendingCoverBytes != null && repositories.imageStorage != null) {
+        final path =
+            '${currentProfile.id}/${book.id}-${DateTime.now().millisecondsSinceEpoch}.jpg';
+        try {
+          await repositories.imageStorage!.upload(
+            bucket: 'book-covers',
+            path: path,
+            bytes: _pendingCoverBytes!,
+          );
+          await repositories.books.setCoverUrl(book.id, path);
+          if (oldCover.isNotEmpty && !oldCover.startsWith('http')) {
+            await repositories.imageStorage!.delete(
+              bucket: 'book-covers',
+              path: oldCover,
+            );
+          }
+        } catch (_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Book saved, but the cover could not be uploaded. Try again from Edit.',
+                ),
+              ),
+            );
+          }
+        }
+      } else if (_removeCover && oldCover.isNotEmpty) {
+        await repositories.books.setCoverUrl(book.id, '');
+        if (!oldCover.startsWith('http') && repositories.imageStorage != null) {
+          await repositories.imageStorage!.delete(
+            bucket: 'book-covers',
+            path: oldCover,
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save the book. Please try again.'),
+          ),
+        );
+      }
+      if (mounted) setState(() => _saving = false);
+      return;
     } finally {
       if (mounted) setState(() => _saving = false);
     }

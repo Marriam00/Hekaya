@@ -43,7 +43,7 @@ void main() {
     expect(
       repositories.lending.requests.any(
         (request) =>
-            request.requesterId == 'layla' &&
+            request.requesterId == repositories.profiles.currentProfileId &&
             request.message == 'I would like to read this next.' &&
             request.status == BorrowRequestStatus.pending,
       ),

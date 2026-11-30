@@ -55,8 +55,7 @@ class BookCoverCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (coverReference != null && coverReference!.isNotEmpty)
-                BookCoverImage(reference: coverReference!),
+              BookCoverImage(reference: coverReference ?? '', title: title),
               Positioned(
                 left: 5,
                 top: 0,

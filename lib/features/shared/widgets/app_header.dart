@@ -14,6 +14,7 @@ class AppHeader extends StatelessWidget {
     this.profileName = 'Reader',
     this.profileImageUrl,
     this.onProfileTap,
+    this.onBack,
   });
 
   final String sectionLabel;
@@ -22,6 +23,7 @@ class AppHeader extends StatelessWidget {
   final String profileName;
   final String? profileImageUrl;
   final VoidCallback? onProfileTap;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,14 @@ class AppHeader extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (onBack != null) ...[
+                IconButton(
+                  tooltip: 'Back',
+                  onPressed: onBack,
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+                const SizedBox(width: AppSpacing.spaceXs),
+              ],
               if (showBrand) ...[
                 DecoratedBox(
                   decoration: BoxDecoration(

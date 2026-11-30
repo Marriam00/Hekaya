@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hekaya/data/repositories/hekaya_repositories.dart';
 import 'package:hekaya/features/post_details/post_details_screen.dart';
+
 import '../../helpers/test_app.dart';
 
 void main() {
@@ -40,10 +41,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      repositories.posts.commentsFor('post-karim-invisible-cities').any(
-        (comment) =>
-            comment.content == 'A new comment' && comment.authorId == 'layla',
-      ),
+      repositories.posts
+          .commentsFor('post-karim-invisible-cities')
+          .any(
+            (comment) =>
+                comment.content == 'A new comment' &&
+                comment.authorId == repositories.profiles.currentProfileId,
+          ),
       isTrue,
     );
     expect(tester.takeException(), isNull);
